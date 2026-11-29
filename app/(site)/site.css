@@ -11,8 +11,8 @@
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { scroll-behavior: smooth; }
-body { font-family: "Poppins", system-ui, sans-serif; color: var(--espresso); background: var(--cream); line-height: 1.6; overflow-x: hidden; }
-h1, h2, h3 { font-family: "Fraunces", Georgia, serif; font-weight: 600; line-height: 1.1; letter-spacing: -.01em; }
+body { font-family: var(--font-poppins), system-ui, sans-serif; color: var(--espresso); background: var(--cream); line-height: 1.6; overflow-x: hidden; }
+h1, h2, h3 { font-family: var(--font-fraunces), Georgia, serif; font-weight: 600; line-height: 1.1; letter-spacing: -.01em; }
 a { color: inherit; }
 button, input, textarea { font: inherit; color: inherit; }
 img, svg { display: block; max-width: 100%; }
@@ -96,7 +96,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 }
 .slide.active { opacity: 1; visibility: visible; }
 .slide > * { position: relative; }
-.slide h2 { font-family: "Caveat", cursive; font-weight: 700; font-size: clamp(3rem, 6vw, 5.8rem); line-height: .9; margin: 10px 0 20px; }
+.slide h2 { font-family: var(--font-caveat), cursive; font-weight: 700; font-size: clamp(3rem, 6vw, 5.8rem); line-height: .9; margin: 10px 0 20px; }
 .slide p { max-width: 40ch; margin-bottom: 26px; }
 .slide.s-photo { color: var(--cream); grid-template-columns: 1fr; }
 .slide.s-photo h2 { color: var(--mustard); }
@@ -183,12 +183,16 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 @media (max-width: 640px) { .row { grid-auto-columns: 62%; } }
 .item { background: #fff; border-radius: 22px; padding: 10px 10px 14px; display: flex; flex-direction: column; box-shadow: 0 1px 0 rgba(56,27,8,.08), 0 14px 30px -22px rgba(56,27,8,.5); transition: transform .3s, box-shadow .3s, opacity .6s; }
 .item:hover { transform: translateY(-5px); box-shadow: 0 1px 0 rgba(56,27,8,.08), 0 22px 36px -20px rgba(56,27,8,.6); }
-.pre { opacity: 0; transform: translateY(26px); }
+/* Cards rise in as they scroll into view (browsers without scroll-driven animations just show them) */
+@supports (animation-timeline: view()) {
+  .grid .item, .tile { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 40%; }
+}
+@keyframes rise { from { opacity: 0; transform: translateY(26px); } }
 .item-art { background: var(--cream-2); border-radius: 16px; aspect-ratio: 1; overflow: hidden; position: relative; }
 .item-art img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s cubic-bezier(.2,.8,.2,1); }
 .item:hover .item-art img { transform: scale(1.07); }
 .tag { position: absolute; top: 10px; left: 10px; font-size: .62rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; background: var(--espresso); color: var(--mustard); padding: .4em .8em; border-radius: 999px; }
-.item h3 { font-family: "Poppins", sans-serif; font-size: .95rem; font-weight: 600; margin: 12px 4px 2px; line-height: 1.3; }
+.item h3 { font-family: var(--font-poppins), system-ui, sans-serif; font-size: .95rem; font-weight: 600; margin: 12px 4px 2px; line-height: 1.3; }
 .item p { font-size: .78rem; opacity: .65; margin: 0 4px; flex: 1; line-height: 1.45; }
 .item-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin: 12px 4px 0; min-height: 38px; }
 .price { font-weight: 700; white-space: nowrap; }
@@ -274,7 +278,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 .js .hl:not(.on) { background-size: 0% 100%; }
 .progress { position: fixed; top: 0; left: 0; right: 0; height: 4px; background: var(--espresso); transform: scaleX(0); transform-origin: left; z-index: 60; }
 .rail { position: fixed; left: 20px; top: 50%; transform: translateY(-50%); z-index: 40; list-style: none; display: grid; gap: 10px; background: rgba(255,246,224,.92); padding: 14px 16px; border-radius: 16px; box-shadow: 0 8px 24px -12px rgba(56,27,8,.4); }
-.rail a { display: block; font-family: "Fraunces", serif; font-size: .85rem; text-decoration: none; opacity: .4; transition: opacity .3s, transform .3s; }
+.rail a { display: block; font-family: var(--font-fraunces), Georgia, serif; font-size: .85rem; text-decoration: none; opacity: .4; transition: opacity .3s, transform .3s; }
 .rail a.active { opacity: 1; transform: translateX(6px); font-weight: 700; }
 @media (max-width: 1599px) { .rail { display: none; } }
 
@@ -283,14 +287,14 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 .story-intro .bg::after { content: ""; position: absolute; inset: 0; background: rgba(26,12,4,.7); }
 .story-intro .wrap { position: relative; }
 .story-intro h1 { font-size: clamp(3rem, 9vw, 7.5rem); color: var(--mustard); }
-.story-intro .lede { font-size: clamp(1.1rem, 2.4vw, 1.5rem); max-width: 34ch; margin: 18px auto 0; font-family: "Fraunces", serif; font-style: italic; }
+.story-intro .lede { font-size: clamp(1.1rem, 2.4vw, 1.5rem); max-width: 34ch; margin: 18px auto 0; font-family: var(--font-fraunces), Georgia, serif; font-style: italic; }
 .story-intro .scroll-hint { margin-top: 40px; font-size: .85rem; letter-spacing: .2em; text-transform: uppercase; animation: bob 2s ease-in-out infinite; }
 @keyframes bob { 50% { transform: translateY(8px); } }
 
 .chapter { min-height: 100svh; display: grid; align-items: center; padding: 100px 0; overflow: hidden; }
 .chapter .wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
 .chapter.flip .text { order: 2; }
-.chapter .num { font-family: "Fraunces", serif; font-style: italic; font-size: 1.1rem; }
+.chapter .num { font-family: var(--font-fraunces), Georgia, serif; font-style: italic; font-size: 1.1rem; }
 .chapter h2 { font-size: clamp(2.2rem, 4.6vw, 3.8rem); margin: 10px 0 24px; }
 .chapter p { font-size: 1.08rem; max-width: 42ch; margin-bottom: 16px; }
 #ch2 svg { width: 100%; max-width: 380px; margin-inline: auto; }
@@ -300,14 +304,14 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 @media (max-width: 860px) { .chapter .wrap { grid-template-columns: 1fr; gap: 32px; } .chapter.flip .text { order: 0; } .chapter { padding: 80px 0; } }
 .name { text-align: center; }
 .name .wrap { display: block; }
-.name-word { font-family: "Fraunces", serif; font-weight: 700; font-size: clamp(3.2rem, 14vw, 11rem); line-height: 1; display: flex; justify-content: center; overflow: hidden; color: var(--mustard); }
+.name-word { font-family: var(--font-fraunces), Georgia, serif; font-weight: 700; font-size: clamp(3.2rem, 14vw, 11rem); line-height: 1; display: flex; justify-content: center; overflow: hidden; color: var(--mustard); }
 .name-word span { display: inline-block; }
-.name .meaning { font-family: "Fraunces", serif; font-style: italic; font-size: clamp(1.3rem, 3vw, 2rem); max-width: 30ch; margin: 28px auto 0; }
+.name .meaning { font-family: var(--font-fraunces), Georgia, serif; font-style: italic; font-size: clamp(1.3rem, 3vw, 2rem); max-width: 30ch; margin: 28px auto 0; }
 .name p.small { margin: 22px auto 0; max-width: 46ch; opacity: .85; }
-.map-labels text { font-family: "Fraunces", serif; font-size: 22px; font-weight: 600; fill: var(--espresso); }
-.map-labels text.sub { font-family: "Poppins", sans-serif; font-size: 13px; font-weight: 500; opacity: .7; }
+.map-labels text { font-family: var(--font-fraunces), Georgia, serif; font-size: 22px; font-weight: 600; fill: var(--espresso); }
+.map-labels text.sub { font-family: var(--font-poppins), system-ui, sans-serif; font-size: 13px; font-weight: 500; opacity: .7; }
 .finale { min-height: 80svh; display: grid; place-items: center; text-align: center; background: var(--mustard); padding: 100px 0; }
-.finale blockquote { font-family: "Fraunces", serif; font-size: clamp(2.2rem, 6vw, 5rem); line-height: 1.1; max-width: 18ch; margin: 0 auto 40px; }
+.finale blockquote { font-family: var(--font-fraunces), Georgia, serif; font-size: clamp(2.2rem, 6vw, 5rem); line-height: 1.1; max-width: 18ch; margin: 0 auto 40px; }
 .finale + .site-footer { margin-top: 0; }
 
 @media (prefers-reduced-motion: reduce) {

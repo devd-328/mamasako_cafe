@@ -63,3 +63,15 @@ insert into items (category_id, name, description, price, image_url, sort, popul
 insert into categories (id, name, sort, coffee, instore) values ('cookies', 'Cookies', 6, false, false);
 insert into items (category_id, name, description, price, image_url, sort, popular) values ('cookies', 'Single Cookie', 'Freshly baked, any flavour.', 250, 'https://mamasako.pk/wp-content/uploads/2025/11/Untitled-design-16-300x300.png', 0, false);
 insert into items (category_id, name, description, price, image_url, sort, popular) values ('cookies', 'Cookie Pack (6)', 'Double Choc, Choc Chip, Coffee, Funfetti, Coconut, Cinnamon.', 1000, 'https://mamasako.pk/wp-content/uploads/2025/11/39-1-300x300.png', 1, true);
+
+-- LOCAL TEST STAFF ACCOUNT (only seeded locally by `supabase db reset`; never create it on the hosted project)
+-- Sign in at /admin with: staff@mamasako.test / iNEEime1loiw
+insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+  raw_app_meta_data, raw_user_meta_data, created_at, updated_at, confirmation_token, recovery_token, email_change_token_new, email_change)
+values ('00000000-0000-0000-0000-000000000000', '11111111-1111-4111-8111-111111111111', 'authenticated', 'authenticated',
+  'staff@mamasako.test', extensions.crypt('iNEEime1loiw', extensions.gen_salt('bf')), now(),
+  '{"provider":"email","providers":["email"]}', '{}', now(), now(), '', '', '', '');
+insert into auth.identities (id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
+values (gen_random_uuid(), '11111111-1111-4111-8111-111111111111', '11111111-1111-4111-8111-111111111111',
+  '{"sub":"11111111-1111-4111-8111-111111111111","email":"staff@mamasako.test"}', 'email', now(), now(), now());
+insert into staff (user_id, name) values ('11111111-1111-4111-8111-111111111111', 'Demo staff');

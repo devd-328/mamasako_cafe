@@ -54,4 +54,10 @@ Warm, short, a little storybook. "A free cookie is waiting for your first coffee
 
 ## Admin dashboard look
 
-Same tokens and fonts, calmer: cream background, espresso text, mustard only for primary actions and the active nav item. Dense tables, big touch targets (≥44px) because staff will use it on phones.
+Same palette and fonts, calmer: cream background, white cards, espresso text, mustard for the active nav item and "new" order highlights. Touch targets ≥44px (`min-h-11`) because staff will use it on phones. On mobile the sidebar becomes a top bar.
+
+Built with Tailwind + shadcn/ui. Brand colours are mapped onto shadcn tokens in `app/globals.css`: `--primary` espresso, `--primary-foreground` mustard, `--background` cream, `--sidebar` espresso, `--chart-1` mustard. Use the token classes (`bg-primary`, `text-muted-foreground`…), not hex values. Light only.
+
+## Fonts in code
+
+`next/font` exposes them as CSS variables: `--font-fraunces`, `--font-poppins`, `--font-caveat`. `site.css` uses `var(--font-…)`. In the admin, Tailwind's `font-heading` is Fraunces and `font-sans` is Poppins.

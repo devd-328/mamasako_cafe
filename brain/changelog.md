@@ -2,6 +2,15 @@
 
 Newest first. One line per change; group by date.
 
+## 2026-11-30 (Next.js + admin dashboard)
+- Rebuilt the site in Next.js 16 / React 19 / TypeScript. Home, Menu, Story and Cart keep the same design and CSS. Pages are server-rendered with the menu from Supabase (cached, refreshed on admin edits). URLs are now `/menu`, `/story`, `/cart`.
+- Cart rewritten as a React store over localStorage (`mamasako-cart-v2`, keyed by item uuid, synced across tabs). After a saved order the cart clears and shows "Order #N received".
+- Card reveal on scroll is now a CSS scroll-driven animation (no JS).
+- New admin dashboard at `/admin`: staff sign-in, live orders board (stats, filters, status changes, realtime new-order toast, call/WhatsApp the customer), menu editor (add/edit items, hide/show items and categories, mark popular).
+- Database: `staff` table + `is_staff()`, staff-only policies, sign-ups disabled, name checks, realtime on `orders`. Local test staff account in `seed.sql`.
+- Tailwind 4 + shadcn/ui (admin only), brand colours mapped to shadcn tokens.
+- Removed the static `index.html`, `menu.html`, `story.html`, `cart.html`, `shop.js` and `main.js`. `styles.css` moved to `app/(site)/site.css`.
+
 ## 2026-11-30
 - Git initialised on top of the GitHub repo's initial commit (README + MIT license) and pushed to `main`. Added `.gitignore`.
 - Roadmap: listed the public-site gaps that block launch.

@@ -1,29 +1,31 @@
 # Roadmap
 
-## Public site gaps (pages are built; these block launch, not the demo)
-- [ ] Footer shows "Address and hours: to confirm". Needs client data (question 3)
-- [ ] No favicon or Open Graph image; `cart.html` has no meta description
-- [ ] Images hot-linked from mamasako.pk
-- [ ] Not yet tested on a real phone (only the 375px emulator: no horizontal scroll on any page, 2026-11-30)
-
 ## Now
-- [ ] Client demo on local Supabase (site + Studio), get approval
+- [ ] Client demo on local Supabase (site + `/admin`), get approval
 - [x] `git init` and push to github.com/devd-328/mamasako_cafe (2026-11-30)
-- [ ] Build admin dashboard v1 (scope in `architecture.md`): staff login, menu editor, orders list
+- [x] Move to Next.js 16 + TypeScript (2026-11-30)
+- [x] Admin dashboard v1: staff login, live orders board, menu editor (2026-11-30)
 
-## Next
-- [x] Move menu to the database; public site reads it (2026-11-30)
-- [x] Save orders to the database before opening WhatsApp (2026-11-30)
-- [ ] Create the hosted Supabase project (Mumbai), push migrations, swap URL + key in `shop.js`
-- [ ] Stable cart keys (use item uuid instead of `category:name`)
-- [ ] Copy images off mamasako.pk into the project / storage
-- [ ] "Sold out" state on menu cards
+## Next (after approval)
+- [ ] Create the hosted Supabase project (Mumbai), `supabase db push`, turn off sign-ups there, add the owner as staff
+- [ ] Deploy to Vercel with `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+- [ ] Image upload in the menu editor (Supabase Storage); move all images off mamasako.pk
+- [ ] Drag to reorder categories and items (the `sort` column exists)
+- [ ] Staff management screen (invite, remove), if staff other than the owner will use it
+- [ ] Sound or push notification for new orders on the staff phone
 
-## Later (not in v1)
+## Public site gaps (block launch, not the demo)
+- [ ] Footer shows "Address and hours: to confirm". Needs client data (question 3)
+- [ ] No favicon or Open Graph image
+- [ ] Images hot-linked from mamasako.pk
+- [ ] Not yet tested on a real phone (only the emulator)
+
+## Later
 - Online payment (JazzCash / Easypaisa / card)
 - Delivery fee by area
 - Loyalty / coupons
-- Sales charts in the dashboard
+- Sales charts and reports in the dashboard
+- Multiple branches
 
 ## Open questions for the client
 1. Does the free cookie apply to Hot Chocolate, Iced Chocolate and Strawberry Frappe (non-coffee drinks in coffee categories)?
@@ -37,6 +39,6 @@
 - [ ] All images self-hosted
 - [ ] Every `shortcut:` comment resolved or accepted
 - [ ] Tested on Android + iPhone, WhatsApp hand-off works
-- [ ] Keyboard and screen-reader pass on checkout
-- [ ] Admin routes refuse unauthenticated requests (tested server-side)
+- [ ] Keyboard and screen-reader pass on checkout and admin
+- [ ] Hosted project: sign-ups off, RLS on every table, only real staff in `staff`, test account NOT created
 - [ ] Favicon, meta descriptions, Open Graph image

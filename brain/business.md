@@ -21,9 +21,9 @@
 
 ## Contacts
 
-- WhatsApp: `923369306306` (in `shop.js` as `WHATSAPP`)
+- WhatsApp: `923369306306` (in `lib/site.ts` as `WHATSAPP`)
 - Address, hours, socials: *not yet collected* (see roadmap).
 
 ## Menu
 
-Lives in the Supabase `categories` and `items` tables (7 categories, 57 items, seeded from mamasako.pk/menu). `shop.js` keeps a copy as an offline fallback. The database is the source of truth.
+Lives in the Supabase `categories` and `items` tables (7 categories, 57 items, seeded from mamasako.pk/menu). `lib/fallback-menu.ts` keeps a copy as an offline fallback. The database is the source of truth.

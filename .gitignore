@@ -1,10 +1,23 @@
+# Next.js
+/node_modules
+/.next/
+/out/
+/build
+next-env.d.ts
+*.tsbuildinfo
+.vercel
+
 # Supabase CLI local state
 supabase/.branches/
 supabase/.temp/
 
-# Secrets and deps
+# Secrets
 .env
 .env.*
 !.env.example
-node_modules/
 .claude/settings.local.json
+
+# Misc
+.DS_Store
+*.pem
+npm-debug.log*

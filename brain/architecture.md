@@ -1,97 +1,96 @@
 # Architecture
 
-## Today: static site
+## Stack
+
+| Layer | Choice |
+|-------|--------|
+| App | **Next.js 16** (App Router, Turbopack, Cache Components + Partial Prefetching on), **React 19**, **TypeScript** |
+| Public site styling | Original hand-written CSS: `app/(site)/site.css` (brand tokens on `:root`) |
+| Admin styling | **Tailwind CSS 4** + **shadcn/ui** ("base-nova" style, built on Base UI), brand colours in `app/globals.css` |
+| Data, auth, realtime | **Supabase** via `@supabase/supabase-js` (no `@supabase/ssr`; see decisions) |
+| Animation | **GSAP** + ScrollTrigger (story page only) |
+| Fonts | `next/font/google`: Fraunces, Poppins, Caveat (site); Fraunces, Poppins (admin) |
+| Hosting (planned) | Vercel + hosted Supabase (Mumbai) |
+
+Next.js 16 differs from older versions. Read `node_modules/next/dist/docs/` before using an API you're unsure of (see `AGENTS.md`).
+
+## Layout
 
 ```
-index.html   Home: banner slider, popular row, category tiles, story teaser
-menu.html    Menu: sticky category tabs, search, item grid
-story.html   Our Story: 5 scroll-animated chapters (GSAP + ScrollTrigger from cdnjs)
-cart.html    Cart + checkout form → WhatsApp
-shop.js      Data + shared layout + cart + per-page logic (switches on <body data-page>)
-main.js      Story-page-only scroll animation
-styles.css   All styles, tokens on :root
-.claude/launch.json   Dev server: python -m http.server 5173
+app/
+  (site)/                 public website, own root layout (<html>) + site.css
+    layout.tsx            fonts, getMenu(), CartProvider, header/footer/tab bar
+    page.tsx              home
+    menu/ story/ cart/    pages
+  admin/                  dashboard, own root layout + globals.css (Tailwind), noindex
+    layout.tsx
+    actions.ts            server action refreshMenu(token): checks is_staff, then updateTag("menu")
+    login/page.tsx        email + password sign-in, refuses non-staff
+    (panel)/layout.tsx    wraps pages in <StaffShell> (sidebar, sign-in check)
+    (panel)/page.tsx      → <OrdersBoard>   (export const instant = false)
+    (panel)/menu/page.tsx → <MenuEditor>    (export const instant = false)
+components/
+  site/                   cart.tsx (context), chrome.tsx (header/footer/tab bar/sprite), item-card, banner,
+                          menu-browser, cart-view (checkout), story-motion (GSAP)
+  admin/                  staff-shell, orders-board, menu-editor
+  ui/                     shadcn components (generated; edit sparingly)
+lib/
+  supabase.ts             publicClient (server, cacheable), browserClient (session), clientForToken (server action)
+  menu.ts                 getMenu(): "use cache", cacheTag("menu"), cacheLife("minutes"); fallback on error
+  menu-types.ts, fallback-menu.ts, site.ts (constants, pkr, waNumber), utils.ts (cn)
+supabase/                 migrations, seed.sql, config.jsonc (local Docker stack)
 ```
 
-### shop.js layout
+Two route groups have **separate root layouts**, so the site's CSS and the admin's Tailwind never load together. Moving between them is a full page load.
 
-1. Constants: image base URL (`pic()`), `LOGO`, `HERO`, `COOKIE_IMG`, `WHATSAPP`.
-2. `MENU`: array of categories `{ id, name, coffee?, instore?, items: [[name, desc, price, imageFile]] }`.
-3. `POPULAR`: list of item ids shown on home.
-4. `ITEMS`: Map built from `MENU`, keyed `"<categoryId>:<itemName>"`.
-5. Cart: `Map<id, qty>` saved to `localStorage['mamasako-cart']`; unknown ids are dropped on load.
-6. Shared chrome injected at `<body>` start: SVG icon sprite, header, mobile tab bar, footer, toast.
-7. Page blocks: `home`, `menu`, `cart`.
-8. Checkout: validates name / phone / address, builds a text message, opens `wa.me/<WHATSAPP>?text=…`.
-
-### Data flow
+## Data flow
 
 ```
-Supabase categories+items ─┐
-  (fallback: MENU in code) ─┴→ ITEMS map → cards → cart (localStorage)
-                                              → rpc place_order (saves order, prices from DB) → WhatsApp message "order #N"
+Supabase ──getMenu() ("use cache", tag "menu")──▶ public pages, prerendered (SEO sees real HTML)
+   ▲                                                    │
+   │ staff edit (browser, RLS)                          ▼
+Admin MenuEditor ──refreshMenu(token)──▶ updateTag("menu") → next request gets fresh menu
+                                                       CartProvider (localStorage "mamasako-cart-v2", keyed by item uuid)
+Checkout ──rpc place_order (anon)──▶ orders ──realtime──▶ Admin OrdersBoard (toast + live list)
+        └─▶ WhatsApp message "order #N" (opens even if the save failed)
 ```
 
-- `shop.js` is an ES module (`<script type="module">`) so it can `await` the menu before rendering. On the story page it skips the fetch; GSAP and `main.js` load with `defer` so they keep their order.
-- Any fetch failure (5s timeout) → built-in `MENU`, `ONLINE = false`, and orders go to WhatsApp only.
-- If saving the order fails, WhatsApp still opens (no order number), so the order is never lost.
-- Cart keys are still `category:name`; the database uuid rides along as `dbId` for `place_order`.
+- **Menu cache:** 1 minute, plus immediate refresh after admin edits. If Supabase is down, `getMenu()` returns `FALLBACK_MENU` for a few seconds, then retries. Fallback item ids aren't database ids, so orders from it go to WhatsApp only.
+- **Cart:** a `useSyncExternalStore` over localStorage (in-memory if storage is blocked). It syncs across tabs, and hidden or deleted items drop out automatically.
+- **Checkout:** validates in the browser, then `place_order` validates again and prices from the database. On success the cart clears and the page shows "Order #N received", so a second tap can't send a duplicate.
 
-### Known limits
+## Security model
 
-- Cart key = category + name, so renaming an item empties it from existing carts.
-- Images hot-linked from mamasako.pk.
-- No admin UI yet; Supabase Studio is the stand-in.
+- **RLS is the security boundary.** The admin UI's sign-in check (`StaffShell`) is only for UX.
+- **anon:** read visible categories and available items; execute `place_order`. Nothing else.
+- **authenticated + listed in `staff`** (`is_staff()`): full access to categories, items and orders. Signed in but not in `staff`: nothing.
+- **Sign-ups are disabled** (`config.jsonc` → `auth.enable_signup: false`). Turn them off on the hosted project too. Staff are added by the owner (Studio → Auth → Add user, then insert into `staff`).
+- **Admin data never touches the server cache.** It's fetched in the browser with the staff member's token.
+- **`refreshMenu`** re-checks `is_staff` with the caller's token before invalidating the cache.
 
-## Local Supabase (Docker), for the client demo
+## Database (supabase/migrations)
 
-`supabase/` is a Supabase CLI project (CLI run with `npx supabase@latest`, v3.4 at setup). It uses ports **553xx** because another local project uses the 543xx defaults. Analytics and edge functions are switched off in `config.jsonc` to save RAM (8 GB machine).
+- `20261130000000_init.sql`: `categories` (slug id), `items` (uuid), `orders`, RLS, `place_order()`.
+- `20261130010000_staff.sql`: `staff` table, `is_staff()`, staff-only policies, non-empty name checks, `orders` added to realtime.
 
-| What | URL |
-|------|-----|
-| Site (python http.server) | http://localhost:5175 |
-| API | http://127.0.0.1:55321 |
-| Studio (stand-in admin: edit menu, see orders) | http://127.0.0.1:55323 |
+`orders.status`: `new → confirmed → ready → delivered | cancelled`.
+
+## Local development
+
+| What | Where |
+|------|-------|
+| App (`npm run dev -- -p 5175`, also `.claude/launch.json`) | http://localhost:5175 and /admin |
+| Supabase API | http://127.0.0.1:55321 |
+| Supabase Studio | http://127.0.0.1:55323 |
 | Postgres | `postgresql://postgres:postgres@127.0.0.1:55322/postgres` |
 
-Commands (run in the project root):
-- `npx supabase@latest start`: start the stack (Docker must be running).
-- `npx supabase@latest stop`: stop it; data is kept.
-- `npx supabase@latest db reset`: wipe the data, re-run migrations and `seed.sql`.
-- Only one local stack fits in RAM: stop the other one first with `npx supabase@latest stop --project-id <id>`.
+- Env: `.env.local` (copy `.env.example`): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
+- Supabase: `npx supabase@latest start | stop | db reset`. It uses 553xx ports because another local project uses 543xx. Analytics and edge functions are off to save RAM.
+- Local test staff login: in `supabase/seed.sql` (seeded by `db reset`; never create it on the hosted project).
+- **RAM:** this 8 GB PC can't run `tsc`/`next build` alongside the dev server, Docker and a browser. Stop the dev server before building.
 
-Schema lives in `supabase/migrations/20261130000000_init.sql`:
-- `categories` (slug id), `items` (uuid id), `orders` (status `new → confirmed → ready → delivered / cancelled`).
-- RLS: anon can only **read visible categories and available items** and **execute `place_order`**. Authenticated users (staff) can do everything.
-- `place_order(...)` is `security definer`. It validates the input, looks up prices and the coffee flag from the database, snapshots the lines and returns the order number. Anon has no direct insert on `orders`.
+## Known limits
 
-The publishable key in `shop.js` is the local default key. It's safe in a browser and gets replaced by the hosted project's key at launch.
-
-## Next: admin dashboard (proposed; tables above are built, UI is not)
-
-Goal: the owner edits the menu and sees orders without touching code.
-
-### Proposed shape (smallest that works)
-
-```
-Public site (static)  ──reads──▶  menu.json / API
-Admin (/admin)        ──writes─▶  API ──▶ database
-Checkout              ──posts──▶  API (saves order) ──then──▶ WhatsApp link as today
-```
-
-- **Backend:** Supabase (decided 2026-11-30). Local Docker now, hosted project (Mumbai region) at launch.
-- **Admin UI:** plain HTML/JS pages under `/admin`, same `styles.css` tokens, so no build step is needed.
-- **Menu model:**
-  - `categories`: id, name, sort, coffee (bool), instore (bool), visible (bool)
-  - `items`: id (stable uuid), category_id, name, description, price, image_url, sort, available (bool), popular (bool)
-- **Order model:** id, created_at, mode, name, phone, address, note, lines (item id, name, price, qty), subtotal, free_cookies, status (`new → confirmed → ready → delivered / cancelled`).
-- **Stable item ids** replace `category:name` so renames don't break carts.
-
-### Dashboard v1 scope
-
-1. Sign in (owner + staff).
-2. Menu: add / edit / hide items and categories, upload image, reorder, mark popular, mark sold out.
-3. Orders: list newest first, change status, filter by day.
-4. Settings: WhatsApp number, banner slides text, free-cookie rule on/off.
-
-Out of v1: payments, coupons, loyalty, multi-branch, analytics charts.
+- Images hot-linked from mamasako.pk. The admin takes an image URL; uploads to Supabase Storage come next.
+- No reordering of categories/items in the admin yet (the `sort` column exists).
+- No staff management UI; staff are added in Studio.
