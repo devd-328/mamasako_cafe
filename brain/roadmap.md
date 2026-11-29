@@ -1,8 +1,14 @@
 # Roadmap
 
+## Public site gaps (pages are built; these block launch, not the demo)
+- [ ] Footer shows "Address and hours: to confirm". Needs client data (question 3)
+- [ ] No favicon or Open Graph image; `cart.html` has no meta description
+- [ ] Images hot-linked from mamasako.pk
+- [ ] Not yet tested on a real phone (only the 375px emulator: no horizontal scroll on any page, 2026-11-30)
+
 ## Now
 - [ ] Client demo on local Supabase (site + Studio), get approval
-- [ ] `git init` the project
+- [x] `git init` and push to github.com/devd-328/mamasako_cafe (2026-11-30)
 - [ ] Build admin dashboard v1 (scope in `architecture.md`): staff login, menu editor, orders list
 
 ## Next

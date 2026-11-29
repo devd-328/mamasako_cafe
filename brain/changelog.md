@@ -3,6 +3,8 @@
 Newest first. One line per change; group by date.
 
 ## 2026-11-30
+- Git initialised on top of the GitHub repo's initial commit (README + MIT license) and pushed to `main`. Added `.gitignore`.
+- Roadmap: listed the public-site gaps that block launch.
 - Local Supabase (Docker) in `supabase/`: tables for categories, items and orders, RLS, `place_order` function, seed of 7 categories / 57 items generated from `shop.js`.
 - Site reads the menu from Supabase and falls back to the built-in menu when it's offline. Checkout saves the order and adds "order #N" to the WhatsApp message.
 - `shop.js` loads as an ES module; story page scripts use `defer`.
