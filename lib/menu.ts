@@ -31,7 +31,8 @@ export async function getMenu(): Promise<Menu> {
     };
   } catch (err) {
     console.warn("Menu: using built-in fallback:", err instanceof Error ? err.message : err);
-    cacheLife("seconds"); // retry the database soon
+    // "minutes" not "seconds": a cache expiring under 5 min is excluded from prerender and breaks the build.
+    cacheLife("minutes");
     return { online: false, categories: FALLBACK_MENU };
   }
 }

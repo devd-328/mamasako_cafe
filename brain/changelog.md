@@ -2,6 +2,9 @@
 
 Newest first. One line per change; group by date.
 
+## 2026-11-30 (Vercel build fix)
+- Menu fallback now caches for "minutes" instead of "seconds". A cache under 5 min is excluded from prerender, which failed the Vercel build when Supabase env vars were missing.
+
 ## 2026-11-30 (Next.js + admin dashboard)
 - Rebuilt the site in Next.js 16 / React 19 / TypeScript. Home, Menu, Story and Cart keep the same design and CSS. Pages are server-rendered with the menu from Supabase (cached, refreshed on admin edits). URLs are now `/menu`, `/story`, `/cart`.
 - Cart rewritten as a React store over localStorage (`mamasako-cart-v2`, keyed by item uuid, synced across tabs). After a saved order the cart clears and shows "Order #N received".
