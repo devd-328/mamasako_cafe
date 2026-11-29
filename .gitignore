@@ -1,0 +1,10 @@
+# Supabase CLI local state
+supabase/.branches/
+supabase/.temp/
+
+# Secrets and deps
+.env
+.env.*
+!.env.example
+node_modules/
+.claude/settings.local.json

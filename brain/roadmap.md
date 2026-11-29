@@ -1,0 +1,36 @@
+# Roadmap
+
+## Now
+- [ ] Client demo on local Supabase (site + Studio), get approval
+- [ ] `git init` the project
+- [ ] Build admin dashboard v1 (scope in `architecture.md`): staff login, menu editor, orders list
+
+## Next
+- [x] Move menu to the database; public site reads it (2026-11-30)
+- [x] Save orders to the database before opening WhatsApp (2026-11-30)
+- [ ] Create the hosted Supabase project (Mumbai), push migrations, swap URL + key in `shop.js`
+- [ ] Stable cart keys (use item uuid instead of `category:name`)
+- [ ] Copy images off mamasako.pk into the project / storage
+- [ ] "Sold out" state on menu cards
+
+## Later (not in v1)
+- Online payment (JazzCash / Easypaisa / card)
+- Delivery fee by area
+- Loyalty / coupons
+- Sales charts in the dashboard
+
+## Open questions for the client
+1. Does the free cookie apply to Hot Chocolate, Iced Chocolate and Strawberry Frappe (non-coffee drinks in coffee categories)?
+2. In-store-only items (Sicilian Specials, Moroccan Tea) can't be ordered online today. Is that right, or should pick-up be allowed?
+3. Shop address, opening hours, Google Maps link, Instagram/Facebook handles.
+4. Delivery area and fee rules.
+5. Who uses the dashboard (owner only, or staff too)? Do staff need limited permissions?
+6. Domain and hosting: keep mamasako.pk and switch it over at launch?
+
+## Launch checklist
+- [ ] All images self-hosted
+- [ ] Every `shortcut:` comment resolved or accepted
+- [ ] Tested on Android + iPhone, WhatsApp hand-off works
+- [ ] Keyboard and screen-reader pass on checkout
+- [ ] Admin routes refuse unauthenticated requests (tested server-side)
+- [ ] Favicon, meta descriptions, Open Graph image
